@@ -1,0 +1,21 @@
+# SM8735 SoC-level XNU patch series (soc: namespace).
+#
+# Resolved through the device board.toml `[kernel].patch_series` entry "soc:patches/xnu/series",
+# applied after the arch series and before the OS series.
+#
+# pmgr-hook.patch adds the `#if defined(XNU_SHENG_PMGR)` block in bsd_init() that the OS profile's
+# zzz-boot-progress.patch edits. The block is empty when XNU_SHENG_PMGR is undefined (it is: this
+# board has no PMGR instrument component yet), so the patch only exists to give that OS patch its
+# expected context. Replace it with a real PMGR implementation when the power area lands.
+pmgr-hook.patch
+# The arm64e kernel is built with upstream LLVM on Linux, which does not implement Apple clang's
+# fourth __ptrauth() argument ("authenticates-null-values"). Dropping it keeps address
+# authentication on (the other three arguments are untouched) and only loses the special handling
+# of signed null pointers in unprivileged data structures.
+ptrauth-null-arg.patch
+# makedefs/MakeInc.top asks the host for hw.memsize, which Linux does not provide; the value only
+# bounds how many kernel builds run in parallel, so fall back to /proc/meminfo.
+linux-memsize.patch
+# Upstream clang rejects the Q-register shorthand the crypto asm macros use for non-Apple
+# compilers; the vector form is what all assemblers accept.
+crypto-v-notation.patch

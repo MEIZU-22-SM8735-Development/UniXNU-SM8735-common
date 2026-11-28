@@ -1,0 +1,17 @@
+diff --git a/makedefs/MakeInc.top b/makedefs/MakeInc.top
+index 964d522..e381747 100644
+--- a/makedefs/MakeInc.top
++++ b/makedefs/MakeInc.top
+@@ -298,7 +298,11 @@ endif
+ # $(warning PRIMARY_KERNEL_CONFIGS is $(PRIMARY_KERNEL_CONFIGS))
+ # $(warning VARIANT_CONFIGS is $(VARIANT_CONFIGS))
+ 
+-MEMORY_SIZE := $(shell /usr/sbin/sysctl -n hw.memsize)
++# hw.memsize does not exist on Linux, and querying /proc/meminfo through $(shell) is not reliable
++# here (the build restricts PATH). MEMORY_SIZE only bounds how many kernel builds run in parallel
++# (KERNEL_BUILDS_IN_PARALLEL below), so a fixed 16 GiB is enough: 16 GiB / 4 GiB per LTO build = 4,
++# which the CPU count then caps.
++MEMORY_SIZE := 17179869184
+ 
+ # Assume LTO scaling by default, unless it is being explicitly passed on the command-line
+ LARGE_BUILD_FOOTPRINT := $(if $(BUILD_LTO),$(BUILD_LTO),1)

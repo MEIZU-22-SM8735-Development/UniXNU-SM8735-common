@@ -1,0 +1,27 @@
+# SM8735 ("Tuna") shared support profile for UniXNU, format 2.
+#
+# One owner per setting (UniXNU docs/porting/soc-support.md step 2): this repository owns the CPU
+# topology, the interrupt controller, the timer, the shared controller resources, SoC patch series
+# and shared platform operations. The board repository owns RAM layout, enabled peripherals,
+# firmware selection, power policy, partition geometry and packaging.
+#
+# Hardware values in dts/sm8735.dtsi come from the Meizu 22 (M2582) mainline Linux port and its
+# factory runtime DT; anything not measured on that board is marked [inherited-luming] there.
+schema_version = 2
+
+[soc]
+name = "sm8735"
+description = "Qualcomm SM8735 (Tuna)"
+# [placeholder] unpublished. This file is the local checkout that the device feed points at with
+# `local = "../UniXNU-SM8735-common"`. Set both fields to the published repository and a reviewed
+# 40-character commit before the device repository is published.
+source_repository = "local"
+source_revision = "local"
+
+[components]
+# Only architecture-level drivers are shared at SoC level today. The storage transport is a board
+# module for now because it carries SM8735-specific clock/reset constants; promote it here once it
+# boots on two SM8735 boards.
+# The Adreno 825 belongs to the A8xx generation and has no catalog component, so nothing GPU-side
+# is selected here (COMING: kits/Sm8735Platform for the GMU/GPU SMMU platform operations).
+include = ["ArmCpu", "ArmDTPlatform"]
